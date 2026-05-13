@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:13px}
+.app{display:flex;height:640px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.sidebar{width:210px;min-width:210px;border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;background:var(--color-background-secondary)}
+.sh{padding:14px 12px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sh-title{font-size:13px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:6px}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;background:#E1F5EE;color:#085041;font-weight:500}
+.sh-sub{font-size:11px;color:var(--color-text-secondary);margin:6px 0 4px}
+.role-toggle{display:flex;gap:4px;flex-wrap:wrap}
+.rb{font-size:11px;padding:4px 8px;border-radius:5px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans);white-space:nowrap}
+.rb.active{background:#E6F1FB;color:#0C447C;border-color:#B5D4F4;font-weight:500}
+.nav{padding:6px;flex:1;overflow-y:auto}
+.ns{font-size:10px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:.05em;text-transform:uppercase;padding:8px 6px 3px}
+.ni{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);transition:background .12s}
+.ni:hover{background:var(--color-background-primary)}
+.ni.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500}
+.ni .bdg{margin-left:auto;font-size:10px;background:#FAEEDA;color:#633806;padding:1px 6px;border-radius:10px;font-weight:500}
+.ni .bdg.blue{background:#E6F1FB;color:#0C447C}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:10px;min-height:44px}
+.tb-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.tb-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
+.btn{font-size:12px;padding:5px 12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-family:var(--font-sans);font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#185FA5;color:#fff;border-color:#185FA5}.btn.primary:hover{opacity:.9}
+.btn.success{background:#3B6D11;color:#fff;border-color:#3B6D11}
+.btn.danger{background:#A32D2D;color:#fff;border-color:#A32D2D}
+.btn.warn{background:#854F0B;color:#fff;border-color:#854F0B}
+.content{flex:1;overflow-y:auto;padding:14px 16px}
+.view{display:none}.view.active{display:block}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.sl{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.sv{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.ss{font-size:10px;color:var(--color-text-tertiary);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:10px;font-weight:500;color:var(--color-text-secondary);padding:5px 8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:8px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.dr{cursor:pointer}tr.dr:hover td{background:var(--color-background-secondary)}
+.pill{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px}
+.p-draft{background:#F1EFE8;color:#444441}
+.p-pending{background:#FAEEDA;color:#633806}
+.p-approved{background:#EAF3DE;color:#27500A}
+.p-rejected{background:#FCEBEB;color:#791F1F}
+.p-revision{background:#EEEDFE;color:#3C3489}
+.p-loe{background:#EEEDFE;color:#3C3489}
+.p-pr{background:#FAECE7;color:#712B13}
+.p-po{background:#E6F1FB;color:#0C447C}
+.dc{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:12px 14px;border:0.5px solid var(--color-border-tertiary);margin-bottom:10px}
+.dc h3{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ff label{font-size:10px;color:var(--color-text-secondary);display:block;margin-bottom:3px}
+.ff input,.ff textarea,.ff select{width:100%;font-size:12px;padding:5px 9px;border:0.5px solid var(--color-border-secondary);border-radius:5px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.ff textarea{resize:none;height:52px}
+.full{grid-column:1/-1}
+.ds{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.db{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:5px 10px}
+.db .dl{font-size:10px;color:var(--color-text-secondary)}
+.db .dv{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.tl{display:flex;flex-direction:column}
+.tli{display:flex;gap:10px;padding:6px 0}
+.td-dot{width:10px;height:10px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.td-done{background:#3B6D11}.td-active{background:#BA7517;border:2px solid #FAC775;width:12px;height:12px}.td-todo{background:#D3D1C7}
+.tl-line{width:1px;background:var(--color-border-tertiary);flex-shrink:0;margin:0 4px;height:18px}
+.tl-label{font-size:12px;font-weight:500}
+.tl-meta{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.notif{font-size:12px;padding:7px 12px;border-radius:6px;margin-bottom:10px;display:none}
+.notif.success{background:#EAF3DE;color:#27500A;display:block}
+.notif.info{background:#E6F1FB;color:#0C447C;display:block}
+.notif.warn{background:#FAEEDA;color:#633806;display:block}
+.pb-wrap{background:var(--color-background-secondary);border-radius:4px;height:5px;width:100%;margin-top:3px}
+.pb{height:5px;border-radius:4px}
+.back-btn{font-size:12px;color:var(--color-text-secondary);cursor:pointer;display:flex;align-items:center;gap:4px}
+.back-btn:hover{color:var(--color-text-primary)}
+.modal-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100;border-radius:var(--border-radius-lg)}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:20px;width:380px;border:0.5px solid var(--color-border-tertiary)}
+.modal h3{font-size:14px;font-weight:500;margin-bottom:12px;color:var(--color-text-primary)}
+.modal textarea{width:100%;height:80px;font-size:12px;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);resize:none;margin-bottom:12px}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end}
+.inbox{display:flex;flex-direction:column;gap:6px}
+.email-item{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px;cursor:pointer;transition:background .12s}
+.email-item:hover{background:var(--color-background-primary)}
+.email-item.unread{border-left:3px solid #185FA5}
+.em-from{font-size:11px;font-weight:500;color:var(--color-text-primary)}
+.em-sub{font-size:12px;color:var(--color-text-primary);margin:2px 0}
+.em-body{font-size:11px;color:var(--color-text-secondary)}
+.em-time{font-size:10px;color:var(--color-text-tertiary);margin-top:3px}
+.email-detail{background:var(--color-background-secondary);border-radius:8px;padding:14px;border:0.5px solid var(--color-border-tertiary)}
+.remark-box{background:#FCEBEB;border:0.5px solid #F7C1C1;border-radius:6px;padding:8px 12px;margin-top:0;margin-bottom:10px}
+.remark-label{font-size:10px;font-weight:500;color:#791F1F;margin-bottom:3px}
+.remark-text{font-size:12px;color:#791F1F}
+.approver-info{font-size:11px;color:var(--color-text-secondary);background:var(--color-background-primary);border-radius:6px;padding:6px 10px;margin-top:6px;border:0.5px solid var(--color-border-tertiary)}
+/* Email action bar */
+.email-actions{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary)}
+</style>
+
+<div class="app" style="position:relative" id="app">
+<div id="modal-container"></div>
+
+<div class="sidebar">
+  <div class="sh">
+    <div class="sh-title">DocApprove <span class="tag">Training</span></div>
+    <div class="sh-sub">Active role:</div>
+    <div class="role-toggle" id="role-toggle">
+      <button class="rb active" onclick="setRole('requester')">Requester</button>
+      <button class="rb" onclick="setRole('finance')">Finance</button>
+      <button class="rb" onclick="setRole('procurement')">Procurement</button>
+      <button class="rb" onclick="setRole('director')">Director</button>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="ns">Overview</div>
+    <div class="ni active" onclick="showView('dashboard',this)">📊 Dashboard</div>
+    <div class="ns">Documents</div>
+    <div class="ni" onclick="filterDocs(null);showView('documents',this)">📁 All Documents <span class="bdg blue" id="total-badge">0</span></div>
+    <div class="ni" onclick="filterDocs('LOE');showView('documents',this)">📄 LOE</div>
+    <div class="ni" onclick="filterDocs('PR');showView('documents',this)">🧾 PR</div>
+    <div class="ni" onclick="filterDocs('PO');showView('documents',this)">🛒 PO</div>
+    <div class="ns">Actions</div>
+    <div class="ni" onclick="showView('pending',this)">🕐 Pending Approval <span class="bdg" id="pending-badge">0</span></div>
+    <div class="ni" onclick="showView('inbox',this)">✉️ Inbox <span class="bdg" id="inbox-badge" style="display:none">0</span></div>
+    <div class="ni" onclick="showView('new',this)">➕ New Document</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div id="view-dashboard" class="view active">
+    <div class="topbar"><span class="tb-title">Dashboard</span><div class="tb-actions"><span style="font-size:11px;color:var(--color-text-secondary)" id="role-label">Role: Requester</span></div></div>
+    <div class="content">
+      <div class="sg">
+        <div class="sc"><div class="sl">Total</div><div class="sv" id="s-total">0</div><div class="ss">All documents</div></div>
+        <div class="sc"><div class="sl">Pending</div><div class="sv" id="s-pending" style="color:#BA7517">0</div><div class="ss">Awaiting action</div></div>
+        <div class="sc"><div class="sl">Approved</div><div class="sv" id="s-approved" style="color:#3B6D11">0</div><div class="ss">Completed</div></div>
+        <div class="sc"><div class="sl">Needs Revision</div><div class="sv" id="s-revision" style="color:#534AB7">0</div><div class="ss">Returned</div></div>
+      </div>
+      <div class="dc"><div style="font-size:12px;font-weight:500;margin-bottom:8px">Recent Documents</div><table><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Start</th><th>End</th><th>Approver</th></tr></thead><tbody id="recent-tbody"></tbody></table></div>
+      <div class="dc"><div style="font-size:12px;font-weight:500;margin-bottom:8px">Approval Progress</div><div id="progress-list"></div></div>
+    </div>
+  </div>
+
+  <!-- ALL DOCUMENTS -->
+  <div id="view-documents" class="view">
+    <div class="topbar"><span class="tb-title" id="docs-title">All Documents</span><div class="tb-actions"><button class="btn primary" onclick="showView('new',null)">➕ New</button></div></div>
+    <div class="content"><table><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Start</th><th>End</th><th>Approver</th><th></th></tr></thead><tbody id="docs-tbody"></tbody></table></div>
+  </div>
+
+  <!-- PENDING -->
+  <div id="view-pending" class="view">
+    <div class="topbar"><span class="tb-title">Pending Approval</span></div>
+    <div class="content">
+      <div id="pending-notif" class="notif"></div>
+      <table><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Submitted By</th><th>Amount</th><th>Start</th><th>End</th><th>Actions</th></tr></thead><tbody id="pending-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- INBOX -->
+  <div id="view-inbox" class="view">
+    <div class="topbar"><span class="tb-title">Inbox</span></div>
+    <div class="content"><div id="inbox-notif" class="notif"></div><div class="inbox" id="inbox-list"></div></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="view-detail" class="view">
+    <div class="topbar">
+      <span class="back-btn" id="detail-back" onclick="showView('documents',null)">← Back</span>
+      <span class="tb-title" id="detail-title" style="margin-left:8px"></span>
+      <div class="tb-actions" id="detail-topbar-actions"></div>
+    </div>
+    <div class="content"><div id="detail-content"></div></div>
+  </div>
+
+  <!-- NEW -->
+  <div id="view-new" class="view">
+    <div class="topbar"><span class="tb-title">New Document</span></div>
+    <div class="content" style="max-width:540px">
+      <div id="new-notif" class="notif"></div>
+      <div class="dc">
+        <h3>Document Details</h3>
+        <div class="fg">
+          <div class="ff full"><label>Document Type</label><select id="f-type" onchange="updateApproverField()"><option value="LOE">LOE — Letter of Engagement</option><option value="PR">PR — Purchase Requisition</option><option value="PO">PO — Purchase Order</option></select></div>
+          <div class="ff full"><label>Title</label><input id="f-title" placeholder="Brief descriptive title"></div>
+          <div class="ff full"><label>Description / Scope</label><textarea id="f-desc" placeholder="Describe the scope or purpose..."></textarea></div>
+          <div class="ff"><label>Amount (₹)</label><input id="f-amount" type="number" placeholder="0"></div>
+          <div class="ff"><label>Vendor / Supplier</label><input id="f-vendor" placeholder="Vendor name"></div>
+          <div class="ff"><label>Start Date</label><input id="f-start" type="date"></div>
+          <div class="ff"><label>End Date</label><input id="f-end" type="date"></div>
+          <div class="ff full"><label>Assigned Approver</label><input id="f-approver" readonly style="background:var(--color-background-secondary);color:var(--color-text-secondary)"></div>
+        </div>
+        <div class="approver-info" id="approver-info"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" onclick="saveDoc('draft')">Save as Draft</button>
+        <button class="btn primary" onclick="saveDoc('pending')">Submit for Approval</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const APPROVER_MAP={LOE:{name:'Riya Sharma',role:'Finance Head',roleKey:'finance'},PR:{name:'Amit Verma',role:'Procurement Manager',roleKey:'procurement'},PO:{name:'Amit Verma',role:'Procurement Manager',roleKey:'procurement'}};
+const ROLE_NAMES={requester:'Requester',finance:'Finance Head (Riya Sharma)',procurement:'Procurement Manager (Amit Verma)',director:'Director (Priya Nair)'};
+let currentRole='requester',activeFilter=null;
+let docs=[
+  {id:'DOC-001',title:'Vendor Engagement — IT Infrastructure',type:'LOE',status:'approved',start:'2026-03-01',end:'2026-08-31',amount:850000,vendor:'TechSphere Pvt Ltd',submittedBy:'Karan Mehta',desc:'Cloud migration and infrastructure setup.',approvedOn:'2026-03-10',remarks:''},
+  {id:'DOC-002',title:'Office Supplies Q2 2026',type:'PR',status:'approved',start:'2026-04-01',end:'2026-06-30',amount:42000,vendor:'OfficeMart',submittedBy:'Sunita Rao',desc:'Stationery, paper, and consumables.',approvedOn:'2026-04-05',remarks:''},
+  {id:'DOC-003',title:'Annual Software Licensing',type:'PO',status:'approved',start:'2026-01-01',end:'2026-12-31',amount:320000,vendor:'SoftSolutions Inc.',submittedBy:'Karan Mehta',desc:'Annual licenses for design tools.',approvedOn:'2026-01-15',remarks:''},
+  {id:'DOC-004',title:'Marketing Campaign — Digital',type:'LOE',status:'pending',start:'2026-05-15',end:'2026-09-15',amount:150000,vendor:'BrandBoost Agency',submittedBy:'Sunita Rao',desc:'Digital marketing campaign for product launch.',remarks:''},
+  {id:'DOC-005',title:'Furniture & Fittings Upgrade',type:'PR',status:'pending',start:'2026-06-01',end:'2026-07-31',amount:95000,vendor:'FurnishPro',submittedBy:'Karan Mehta',desc:'Upgrade of workstations and common area furniture.',remarks:''},
+  {id:'DOC-006',title:'Training Manuals Printing',type:'PO',status:'draft',start:'2026-07-01',end:'2026-07-15',amount:18000,vendor:'PrintFast',submittedBy:'You',desc:'Printing of training material for onboarding batch.',remarks:''},
+];
+let emails=[
+  {id:'e1',docId:'DOC-004',type:'submitted',to:'finance',from:'Sunita Rao',subject:'New LOE submitted: Marketing Campaign — Digital',body:'A new Letter of Engagement (DOC-004) has been submitted for your approval.\n\nTitle: Marketing Campaign — Digital\nVendor: BrandBoost Agency\nAmount: ₹1,50,000\nPeriod: 15/05/26 → 15/09/26\n\nPlease review and take action below.',time:'Today, 09:14',unread:true},
+  {id:'e2',docId:'DOC-005',type:'submitted',to:'procurement',from:'Karan Mehta',subject:'New PR submitted: Furniture & Fittings Upgrade',body:'A new Purchase Requisition (DOC-005) has been submitted for your approval.\n\nTitle: Furniture & Fittings Upgrade\nVendor: FurnishPro\nAmount: ₹95,000\nPeriod: 01/06/26 → 31/07/26\n\nPlease review and take action below.',time:'Today, 09:30',unread:true},
+  {id:'e3',docId:'DOC-001',type:'approved',to:'requester',from:'Riya Sharma (Finance Head)',subject:'Approved: Vendor Engagement — IT Infrastructure',body:'Your document DOC-001 has been approved.\n\nTitle: Vendor Engagement — IT Infrastructure\nApproved on: 10/03/26\n\nNo further action required.',time:'10 Mar, 11:02',unread:false},
+];
+
+function fmt(d){if(!d)return'—';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0].slice(2)}
+function fmtAmt(a){return'₹'+Number(a).toLocaleString('en-IN')}
+function sp(s){const m={approved:'p-approved',pending:'p-pending',draft:'p-draft',rejected:'p-rejected',revision:'p-revision'};return`<span class="pill ${m[s]||''}">${s==='revision'?'Needs Revision':s.charAt(0).toUpperCase()+s.slice(1)}</span>`}
+function tp(t){const m={LOE:'p-loe',PR:'p-pr',PO:'p-po'};return`<span class="pill ${m[t]||''}">${t}</span>`}
+function approverFor(type){const a=APPROVER_MAP[type];return a?`${a.name} (${a.role})`:'—'}
+function approverRoleKey(type){return APPROVER_MAP[type]?.roleKey||''}
+function canApprove(type){return approverRoleKey(type)===currentRole}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=docs.length;
+  document.getElementById('s-pending').textContent=docs.filter(d=>d.status==='pending').length;
+  document.getElementById('s-approved').textContent=docs.filter(d=>d.status==='approved').length;
+  document.getElementById('s-revision').textContent=docs.filter(d=>d.status==='revision').length;
+  document.getElementById('pending-badge').textContent=docs.filter(d=>d.status==='pending').length;
+  document.getElementById('total-badge').textContent=docs.length;
+  const ub=emails.filter(e=>e.to===currentRole&&e.unread);
+  const ib=document.getElementById('inbox-badge');
+  ib.textContent=ub.length;ib.style.display=ub.length?'':'none';
+}
+
+function renderDashboard(){
+  updateStats();
+  document.getElementById('recent-tbody').innerHTML=[...docs].reverse().slice(0,5).map(d=>`
+    <tr class="dr" onclick="openDetail('${d.id}')">
+      <td style="color:var(--color-text-secondary)">${d.id}</td><td>${d.title}</td><td>${tp(d.type)}</td>
+      <td>${sp(d.status)}</td><td>${fmt(d.start)}</td><td>${fmt(d.end)}</td>
+      <td style="color:var(--color-text-secondary)">${approverFor(d.type).split(' (')[0]}</td>
+    </tr>`).join('');
+  document.getElementById('progress-list').innerHTML=docs.filter(d=>d.status!=='draft').map(d=>{
+    const pct=d.status==='approved'?100:d.status==='pending'?50:d.status==='revision'?25:0;
+    const col=d.status==='approved'?'#3B6D11':d.status==='pending'?'#BA7517':d.status==='revision'?'#534AB7':'#A32D2D';
+    return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px"><span>${d.id} — ${d.title.substring(0,40)}</span>${sp(d.status)}</div><div class="pb-wrap"><div class="pb" style="width:${pct}%;background:${col}"></div></div></div>`;
+  }).join('');
+}
+
+function renderDocTable(filter){
+  const list=filter?docs.filter(d=>d.type===filter):docs;
+  const tb=document.getElementById('docs-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--color-text-secondary)">No documents found.</td></tr>';return}
+  tb.innerHTML=list.map(d=>`
+    <tr class="dr" onclick="openDetail('${d.id}')">
+      <td style="color:var(--color-text-secondary)">${d.id}</td><td>${d.title}</td><td>${tp(d.type)}</td>
+      <td>${sp(d.status)}</td><td>${fmt(d.start)}</td><td>${fmt(d.end)}</td>
+      <td style="color:var(--color-text-secondary)">${approverFor(d.type).split(' (')[0]}</td>
+      <td><span style="font-size:11px;color:#185FA5;cursor:pointer">View →</span></td>
+    </tr>`).join('');
+}
+
+function renderPending(){
+  const myDocs=currentRole==='requester'?docs.filter(d=>d.status==='pending'):docs.filter(d=>d.status==='pending'&&canApprove(d.type));
+  const tb=document.getElementById('pending-tbody');
+  if(!myDocs.length){tb.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--color-text-secondary)">${currentRole==='requester'?'No documents pending approval.':'No documents assigned to your role.'}</td></tr>`;return}
+  tb.innerHTML=myDocs.map(d=>`
+    <tr>
+      <td style="color:var(--color-text-secondary)">${d.id}</td><td>${d.title}</td><td>${tp(d.type)}</td>
+      <td>${d.submittedBy}</td><td>${fmtAmt(d.amount)}</td><td>${fmt(d.start)}</td><td>${fmt(d.end)}</td>
+      <td>${canApprove(d.type)
+        ?`<button class="btn success" style="font-size:10px;padding:3px 8px" onclick="approveDoc('${d.id}','pending')">✔ Approve</button> <button class="btn danger" style="font-size:10px;padding:3px 8px;margin-top:3px" onclick="showRejectModal('${d.id}',false)">✖ Reject</button>`
+        :`<span style="font-size:11px;color:var(--color-text-tertiary)">Awaiting ${approverFor(d.type).split(' (')[0]}</span>`}
+      </td>
+    </tr>`).join('');
+}
+
+function renderInbox(){
+  const myEmails=emails.filter(e=>e.to===currentRole);
+  const list=document.getElementById('inbox-list');
+  if(!myEmails.length){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--color-text-secondary)">No messages in your inbox.</div>';return}
+  list.innerHTML=myEmails.map(e=>{
+    const doc=docs.find(d=>d.id===e.docId);
+    const isPending=doc&&doc.status==='pending'&&canApprove(doc.type);
+    const actionBtns=isPending
+      ?`<div class="email-actions" onclick="event.stopPropagation()">
+          <button class="btn success" onclick="approveDoc('${e.docId}','inbox');event.stopPropagation()">✔ Approve</button>
+          <button class="btn danger" onclick="showRejectModal('${e.docId}',false);event.stopPropagation()">✖ Reject / Revise</button>
+          <button class="btn" onclick="openDetail('${e.docId}');event.stopPropagation()">View Document →</button>
+        </div>`
+      :`<div style="margin-top:10px"><button class="btn" onclick="openDetail('${e.docId}');event.stopPropagation()">View Document →</button></div>`;
+    return`<div class="email-item ${e.unread?'unread':''}" onclick="expandEmail('${e.id}')">
+      <div style="display:flex;justify-content:space-between">
+        <div class="em-from">${e.from}</div><div class="em-time">${e.time}</div>
+      </div>
+      <div class="em-sub">${e.subject}</div>
+      <div class="em-body" id="email-preview-${e.id}">${e.body.split('\n')[0]}</div>
+      <div id="email-expanded-${e.id}" style="display:none">
+        <div style="font-size:12px;white-space:pre-line;color:var(--color-text-primary);margin-top:8px;line-height:1.6">${e.body}</div>
+        ${actionBtns}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function expandEmail(id){
+  const e=emails.find(x=>x.id===id);
+  if(e) e.unread=false;
+  updateStats();
+  const expanded=document.getElementById('email-expanded-'+id);
+  const preview=document.getElementById('email-preview-'+id);
+  if(!expanded) return;
+  const isOpen=expanded.style.display!=='none';
+  // close all
+  emails.forEach(x=>{
+    const el=document.getElementById('email-expanded-'+x.id);
+    const pr=document.getElementById('email-preview-'+x.id);
+    if(el) el.style.display='none';
+    if(pr) pr.style.display='';
+  });
+  if(!isOpen){
+    expanded.style.display='block';
+    if(preview) preview.style.display='none';
+  }
+}
+
+function openDetail(id){
+  const d=docs.find(x=>x.id===id);
+  if(!d) return;
+  document.getElementById('detail-title').textContent=d.id+' — '+d.title;
+  const isEditable=d.status==='draft'||d.status==='revision';
+  const steps=[
+    {label:'Document created',meta:'By '+d.submittedBy,done:true},
+    {label:'Submitted for approval',meta:'Sent to '+approverFor(d.type).split(' (')[0],done:d.status!=='draft'},
+    {label:'Under review',meta:approverFor(d.type).split(' (')[0]+' reviewing',done:d.status==='approved'||d.status==='rejected'||d.status==='revision',active:d.status==='pending'},
+    {label:d.status==='rejected'?'Rejected':d.status==='revision'?'Returned for revision':d.status==='approved'?'Approved':'Decision pending',meta:d.approvedOn?'On '+fmt(d.approvedOn):d.remarks?'With remarks':'',done:d.status==='approved'||d.status==='rejected'||d.status==='revision'},
+  ];
+  const tl=steps.map((s,i)=>`
+    <div class="tli">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="td-dot ${s.done?'td-done':s.active?'td-active':'td-todo'}"></div>
+        ${i<steps.length-1?'<div class="tl-line"></div>':''}
+      </div>
+      <div><div class="tl-label" style="color:${s.done?'#3B6D11':s.active?'#BA7517':'var(--color-text-secondary)'}">${s.label}</div><div class="tl-meta">${s.meta}</div></div>
+    </div>`).join('');
+
+  const remarkHtml=d.remarks?`<div class="remark-box"><div class="remark-label">Rejection / revision remarks</div><div class="remark-text">${d.remarks}</div></div>`:'';
+
+  // Topbar action buttons
+  let detailActions='';
+  if(d.status==='pending'&&canApprove(d.type)){
+    detailActions=`<button class="btn success" onclick="approveDoc('${d.id}','detail')">✔ Approve</button><button class="btn danger" onclick="showRejectModal('${d.id}',true)">✖ Reject / Revise</button>`;
+  }
+  if(isEditable){
+    detailActions+=`<button class="btn warn" onclick="resubmitDoc('${d.id}')">↺ Resubmit</button>`;
+  }
+  document.getElementById('detail-topbar-actions').innerHTML=detailActions;
+
+  // Inline approval buttons inside timeline card
+  const inlineApproval=d.status==='pending'&&canApprove(d.type)
+    ?`<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn success" onclick="approveDoc('${d.id}','detail')">✔ Approve Document</button>
+        <button class="btn danger" onclick="showRejectModal('${d.id}',true)">✖ Reject / Return for Revision</button>
+      </div>`:'';
+
+  document.getElementById('detail-content').innerHTML=`
+    <div>
+      <div class="ds">
+        <div class="db"><div class="dl">Start date</div><div class="dv">${fmt(d.start)}</div></div>
+        <span style="color:var(--color-text-tertiary)">→</span>
+        <div class="db"><div class="dl">End date</div><div class="dv">${fmt(d.end)}</div></div>
+        <div style="margin-left:auto;display:flex;gap:6px">${sp(d.status)} ${tp(d.type)}</div>
+      </div>
+      ${remarkHtml}
+      <div class="dc">
+        <h3>Document Information</h3>
+        <div style="font-size:11px;color:var(--color-text-secondary);background:var(--color-background-primary);border-radius:6px;padding:6px 10px;border:0.5px solid var(--color-border-tertiary);margin-bottom:10px">
+          Assigned approver: <strong>${approverFor(d.type)}</strong>
+        </div>
+        <div class="fg">
+          <div class="ff"><label>Document ID</label><input value="${d.id}" readonly></div>
+          <div class="ff"><label>Amount</label><input value="${fmtAmt(d.amount)}" readonly></div>
+          <div class="ff full"><label>Title</label><input id="edit-title" value="${d.title}" ${isEditable?'':'readonly'}></div>
+          <div class="ff full"><label>Description</label><textarea id="edit-desc" ${isEditable?'':'readonly'}>${d.desc}</textarea></div>
+          <div class="ff"><label>Vendor</label><input id="edit-vendor" value="${d.vendor}" ${isEditable?'':'readonly'}></div>
+          <div class="ff"><label>Start Date</label><input id="edit-start" type="date" value="${d.start}" ${isEditable?'':'readonly'}></div>
+          <div class="ff"><label>End Date</label><input id="edit-end" type="date" value="${d.end}" ${isEditable?'':'readonly'}></div>
+        </div>
+        ${isEditable?`<div style="margin-top:10px;display:flex;gap:8px"><button class="btn" onclick="updateDocFields('${d.id}','draft')">Save Changes</button><button class="btn primary" onclick="updateDocFields('${d.id}','pending')">Submit for Approval</button></div>`:''}
+      </div>
+      <div class="dc">
+        <h3>Approval Timeline</h3>
+        <div class="tl">${tl}</div>
+        ${inlineApproval}
+      </div>
+    </div>`;
+  showView('detail',null);
+}
+
+function approveDoc(id, source){
+  const d=docs.find(x=>x.id===id);
+  if(!d||!canApprove(d.type)) return;
+  d.status='approved';
+  d.approvedOn=new Date().toISOString().slice(0,10);
+  pushEmail(d,'approved');
+  const n=document.getElementById('pending-notif');
+  if(n){n.className='notif success';n.textContent=`${id} approved. Requester has been notified.`;setTimeout(()=>n.className='notif',3500)}
+  refreshAll();
+  if(source==='detail') openDetail(id);
+  else if(source==='inbox') renderInbox();
+}
+
+function showRejectModal(id, fromDetail){
+  document.getElementById('modal-container').innerHTML=`
+    <div class="modal-bg">
+      <div class="modal">
+        <h3>Reject / Return for Revision</h3>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Provide remarks for the requester.</div>
+        <textarea id="modal-remarks" placeholder="Enter your reason or feedback..."></textarea>
+        <div class="actions">
+          <button class="btn" onclick="closeModal()">Cancel</button>
+          <button class="btn warn" onclick="doReject('${id}','revision',${!!fromDetail})">↺ Return for Revision</button>
+          <button class="btn danger" onclick="doReject('${id}','rejected',${!!fromDetail})">✖ Reject</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function closeModal(){document.getElementById('modal-container').innerHTML='';}
+
+function doReject(id,newStatus,fromDetail){
+  const remarks=document.getElementById('modal-remarks').value.trim();
+  const d=docs.find(x=>x.id===id);
+  if(d){d.status=newStatus;d.remarks=remarks||'No remarks provided.'}
+  closeModal();
+  pushEmail(d,newStatus);
+  const n=document.getElementById('pending-notif');
+  if(n){n.className='notif warn';n.textContent=`${id} ${newStatus==='revision'?'returned for revision':'rejected'}. Requester notified.`;setTimeout(()=>n.className='notif',3500)}
+  refreshAll();
+  if(fromDetail) openDetail(id);
+}
+
+function updateDocFields(id,newStatus){
+  const d=docs.find(x=>x.id===id);
+  if(!d) return;
+  d.title=document.getElementById('edit-title')?.value||d.title;
+  d.desc=document.getElementById('edit-desc')?.value||d.desc;
+  d.vendor=document.getElementById('edit-vendor')?.value||d.vendor;
+  d.start=document.getElementById('edit-start')?.value||d.start;
+  d.end=document.getElementById('edit-end')?.value||d.end;
+  if(newStatus==='pending') pushEmail(d,'submitted');
+  d.status=newStatus;d.remarks='';
+  refreshAll();openDetail(id);
+}
+
+function resubmitDoc(id){
+  const d=docs.find(x=>x.id===id);
+  if(!d) return;
+  d.status='pending';d.remarks='';
+  pushEmail(d,'resubmitted');
+  refreshAll();openDetail(id);
+}
+
+function pushEmail(d,type){
+  const aName=APPROVER_MAP[d.type]?.name||'Approver';
+  const aRole=APPROVER_MAP[d.type]?.role||'';
+  const aKey=APPROVER_MAP[d.type]?.roleKey||'';
+  const now='Today, '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  if(type==='submitted'||type==='resubmitted'){
+    emails.unshift({id:'e'+Date.now(),docId:d.id,type,to:aKey,from:d.submittedBy,
+      subject:`${type==='resubmitted'?'Resubmitted':'New'} ${d.type}: ${d.title}`,
+      body:`${type==='resubmitted'?'A revised document':'A new document'} (${d.id}) has been submitted for your approval.\n\nTitle: ${d.title}\nVendor: ${d.vendor}\nAmount: ${fmtAmt(d.amount)}\nPeriod: ${fmt(d.start)} → ${fmt(d.end)}\n\nPlease review and take action below.`,
+      time:now,unread:true});
+  } else if(type==='approved'){
+    emails.unshift({id:'e'+Date.now(),docId:d.id,type,to:'requester',from:`${aName} (${aRole})`,
+      subject:`✔ Approved: ${d.title}`,
+      body:`Your document ${d.id} has been approved.\n\nTitle: ${d.title}\nApproved on: ${fmt(d.approvedOn)}\n\nNo further action required.`,
+      time:now,unread:true});
+  } else if(type==='revision'){
+    emails.unshift({id:'e'+Date.now(),docId:d.id,type,to:'requester',from:aName,
+      subject:`↺ Revision requested: ${d.title}`,
+      body:`Your document ${d.id} has been returned for revision.\n\nTitle: ${d.title}\n\nRemarks from ${aName}:\n"${d.remarks}"\n\nPlease update and resubmit.`,
+      time:now,unread:true});
+  } else if(type==='rejected'){
+    emails.unshift({id:'e'+Date.now(),docId:d.id,type,to:'requester',from:aName,
+      subject:`✖ Rejected: ${d.title}`,
+      body:`Your document ${d.id} has been rejected.\n\nTitle: ${d.title}\n\nRemarks from ${aName}:\n"${d.remarks}"`,
+      time:now,unread:true});
+  }
+}
+
+function saveDoc(status){
+  const type=document.getElementById('f-type').value;
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){const n=document.getElementById('new-notif');n.className='notif warn';n.textContent='Please enter a title.';return}
+  const newDoc={id:'DOC-00'+(docs.length+1),title,type,status,
+    start:document.getElementById('f-start').value||'2026-06-01',
+    end:document.getElementById('f-end').value||'2026-12-31',
+    amount:document.getElementById('f-amount').value||0,
+    vendor:document.getElementById('f-vendor').value||'—',
+    submittedBy:'You',desc:document.getElementById('f-desc').value||'',remarks:''};
+  docs.push(newDoc);
+  if(status==='pending') pushEmail(newDoc,'submitted');
+  const n=document.getElementById('new-notif');
+  n.className='notif success';
+  n.textContent=`${newDoc.id} ${status==='draft'?'saved as draft':'submitted. '+approverFor(type).split(' (')[0]+' notified.'}`;
+  ['f-title','f-desc','f-amount','f-vendor','f-start','f-end'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  refreshAll();setTimeout(()=>{n.className='notif'},4000);
+}
+
+function updateApproverField(){
+  const type=document.getElementById('f-type').value;
+  const a=APPROVER_MAP[type];
+  document.getElementById('f-approver').value=a?`${a.name} (${a.role})`:'';
+  document.getElementById('approver-info').innerHTML=`ℹ️ ${type} documents are routed to the <strong>${a?.role}</strong>. Only they can approve this.`;
+}
+
+function filterDocs(type){activeFilter=type;document.getElementById('docs-title').textContent=type?type+' Documents':'All Documents';}
+
+function refreshAll(){updateStats();renderDashboard();renderDocTable(activeFilter);renderPending();renderInbox();}
+
+function setRole(r){
+  currentRole=r;
+  document.querySelectorAll('.rb').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().startsWith(r==='finance'?'fin':r==='procurement'?'proc':r==='director'?'dir':r)));
+  document.getElementById('role-label').textContent='Role: '+ROLE_NAMES[r];
+  refreshAll();
+}
+
+function showView(id,navEl){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+  if(id==='documents') renderDocTable(activeFilter);
+  if(id==='pending') renderPending();
+  if(id==='inbox') renderInbox();
+  if(id==='new') updateApproverField();
+}
+
+refreshAll();
+</script>
